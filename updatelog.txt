@@ -1,0 +1,7 @@
+7/19/2024
+- Added difficulty: The connecting player can set the difficulty of the game.
+- Added custom IDs: set ?customid={ID} to set a custom ID for the game.
+- Added a way to share a connect URL: set ?id={ID} to share a connect URL.
+- Added score keeping: The game now keeps track of the score.
+- Added single player mode: The game can now be played in single player mode.
+- Other minor bug fixes and improvements.

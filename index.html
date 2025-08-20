@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stroop Effect Game</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      :root {
+        --primary-color: #3498db;
+        --secondary-color: #2c3e50;
+        --background-color: #ecf0f1;
+        --text-color: #34495e;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body,
+      html {
+        font-family: "Arial", sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        height: 100%;
+        overflow: hidden;
+        background-color: #919191;
+      }
+
+      .game-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        color: var(--secondary-color);
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        font-size: 1.2em;
+      }
+
+      .connection-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        width: 100%;
+      }
+
+      .connection-form input {
+        width: 60%;
+      }
+
+      input,
+      button {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      .hint {
+        text-align: center;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        flex-grow: 1;
+        margin-bottom: 20px;
+      }
+
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2em;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .cell:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      #next {
+        font-size: 1.2em;
+        padding: 15px;
+      }
+
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .centered {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 50%;
+        text-align: center;
+        overflow: scroll;
+      }
+
+      #correct,
+      #wrong,
+      #othergotit {
+        display: none;
+      }
+
+      a {
+        color: white;
+        font-size: 1.2em;
+      }
+
+      a:hover {
+        text-decoration: none;
+      }
+
+      #score {
+        background-color: #333;
+        padding: 2rem;
+        display: none;
+        border-radius: 10px;
+        height: 20rem;
+        z-index: 100;
+      }
+
+      #score * {
+        color: white;
+        margin-bottom: 1rem;
+      }
+
+      select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+
+      @media (max-width: 768px) {
+        .connection-form {
+          flex-direction: column;
+        }
+        .connection-form input {
+          width: 100%;
+        }
+      }
+
+      #sb {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+      }
+
+      #exit {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        cursor: pointer;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container">
+      <div class="centered" id="conn">
+        <div class="header">
+          <h1>Stroop Effect Game</h1>
+          <div class="info">
+            <span>Your ID: <span id="myid"></span></span>
+            <span style="display: none"
+              >Connected: <span id="connected">none</span></span
+            >
+          </div>
+          <div class="connection-form">
+            <input id="peerid" placeholder="Enter peer ID" />
+            <select id="difficulty">
+              <option value="1">Easy</option>
+              <option value="2">Medium</option>
+              <option value="3">Hard</option>
+              <option value="4">Insane</option>
+            </select>
+            <button id="connect">Connect</button>
+          </div>
+          <p id="warn"></p>
+          <button
+            onclick="singleplayer()"
+            style="font-size: 1.5em; cursor: pointer"
+          >
+            Single Player</button
+          ><br /><br />
+          <a href="https://en.wikipedia.org/wiki/Stroop_effect" target="_blank"
+            >What is the Stroop Effect?</a
+          >
+          <br /><br />
+          <a href="example.html" target="_blank">Example</a>
+          <br /><br />
+          <a
+            style="font-size: small"
+            href="https://redbarrelsgames.com/games/the-outlast-trials/"
+            target="_blank"
+            >Inspired by The Outlast Trials</a
+          >
+        </div>
+      </div>
+      <h2 class="hint" id="hint"></h2>
+      <button
+        id="sb"
+        onclick="document.getElementById('score').style.display = document.getElementById('score').style.display === 'block' ? 'none' : 'block';"
+      >
+        Scoreboard
+      </button>
+      <div id="grid" class="grid"></div>
+      <button style="display: none" id="next">Next Round</button>
+    </div>
+
+    <button
+      id="exit"
+      onclick="if(confirm('Are you sure you want to exit?')) location.reload();"
+    >
+      Exit
+    </button>
+
+    <div id="score" class="centered">
+      <h2>Scoreboard</h2>
+      <p
+        style="cursor: pointer"
+        onclick="if(confirm('Are you sure you want to reset this?')) { localStorage.clear(); location.reload() }"
+        id="correct_count_life"
+      >
+        You (lifetime): 0
+      </p>
+      <p id="correct_count">You: 0</p>
+    </div>
+
+    <div id="correct" class="centered">
+      <h2>Correct!</h2>
+    </div>
+
+    <div id="wrong" class="centered">
+      <h2>Wrong!</h2>
+    </div>
+
+    <div id="othergotit" class="centered">
+      <h2>Other player got it!</h2>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>s

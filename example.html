@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Full-Screen Color Game</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      :root {
+        --primary-color: #3498db;
+        --secondary-color: #2c3e50;
+        --background-color: #ecf0f1;
+        --text-color: #34495e;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body,
+      html {
+        font-family: "Arial", sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        height: 100%;
+        overflow: hidden;
+        background-color: #919191;
+      }
+
+      .game-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        color: var(--secondary-color);
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        font-size: 1.2em;
+      }
+
+      .connection-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        width: 100%;
+      }
+
+      .connection-form input {
+        width: 100%;
+      }
+
+      input,
+      button {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      .hint {
+        text-align: center;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        flex-grow: 1;
+        margin-bottom: 20px;
+      }
+
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2em;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .cell:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      #next {
+        font-size: 1.2em;
+        padding: 15px;
+      }
+
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .centered {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 50%;
+        text-align: center;
+      }
+
+      #correct,
+      #wrong,
+      #othergotit {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h2 style="text-align: center" id="hint"></h2>
+    <p style="text-align: center">
+      Since the text color of the hint text above is <span id="ctxt"></span>,
+      the correct option on the grid would be the one with the
+      <span style="border: 5px solid rgb(0, 255, 0); border-radius: 10px"
+        >GREEN BORDER</span
+      >.
+    </p>
+    <div id="grid" class="grid centered"></div>
+  </body>
+
+  <script>
+    const colors = [
+      "red",
+      "green",
+      "blue",
+      "yellow",
+      "purple",
+      "orange",
+      "pink",
+      "brown",
+      "black",
+      "white",
+    ];
+    const correctColor = colors[Math.floor(Math.random() * colors.length)];
+    const hintColor = colors[Math.floor(Math.random() * colors.length)];
+    document.getElementById("hint").textContent = hintColor;
+    document.getElementById("hint").style.color = correctColor;
+    document.getElementById("ctxt").textContent = correctColor.toUpperCase();
+    document.getElementById("ctxt").style.color = correctColor;
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    const correctIndex = Math.floor(Math.random() * 9);
+    let availableColors = colors.filter((color) => color !== correctColor);
+
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.style.backgroundColor =
+        colors[Math.floor(Math.random() * colors.length)];
+      const colorsWithoutBg = colors.filter(
+        (color) => color !== cell.style.backgroundColor
+      );
+      cell.style.color =
+        colorsWithoutBg[Math.floor(Math.random() * colorsWithoutBg.length)];
+
+      if (i === correctIndex) {
+        cell.textContent = correctColor.toUpperCase();
+        cell.style.border = "5px solid rgb(0,255,0)";
+      } else {
+        cell.textContent =
+          availableColors[
+            Math.floor(Math.random() * availableColors.length)
+          ].toUpperCase();
+      }
+
+      grid.appendChild(cell);
+      availableColors = availableColors.filter(
+        (color) => color !== cell.textContent.toLowerCase()
+      );
+    }
+  </script>
+</html>
